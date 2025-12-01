@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  spark:
+    container_name: hudi_schema_evolution
+    build: .
+    volumes:
+      - ./:/app  # Mount project directory - Hudi files will be written to ./hudi_data/
+    environment:
+      - SPARK_LOCAL_IP=127.0.0.1
+    command: >
+      /opt/spark/bin/spark-submit 
+      --master local[*] 
+      --conf "spark.serializer=org.apache.spark.serializer.KryoSerializer"
+      --conf "spark.sql.extensions=org.apache.spark.sql.hudi.HoodieSparkSessionExtension"
+      --conf "spark.sql.catalog.spark_catalog=org.apache.spark.sql.hudi.catalog.HoodieCatalog"
+      --conf "spark.kryo.registrator=org.apache.spark.HoodieSparkKryoRegistrar"
+      /app/schema_evolution_test.py
